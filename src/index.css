@@ -548,6 +548,16 @@ select {
   background: #fff;
 }
 
+.option.correct {
+  border-color: rgba(47, 107, 69, 0.55);
+  background: #e6f2ea;
+}
+
+.option.wrong {
+  border-color: rgba(139, 58, 47, 0.45);
+  background: #f7e8e5;
+}
+
 .opt-letter {
   flex: 0 0 1.5rem;
   font-weight: 700;

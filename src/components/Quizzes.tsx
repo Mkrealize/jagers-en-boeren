@@ -85,6 +85,24 @@ function Feedback({
   );
 }
 
+const MODULE_TITLES: Record<ModuleId, string> = {
+  flashcards: "Begrippen-flitskaarten",
+  "match-begrippen": "Begrippen koppelen",
+  "mc-begrippen": "Meerkeuze: begrippen",
+  "jaartallen-lijn": "Tijdlijn zetten",
+  "mc-jaartallen": "Meerkeuze: jaartallen",
+  "oorzaak-gevolg": "Oorzaken & gevolgen",
+  invullen: "Teksten kloppend maken",
+  "taak-sociaal": "Taakverdeling of sociaal verschil?",
+  "sociale-lagen": "Egyptische sociale piramide",
+  nijl: "Nijl & seizoenen",
+  "voor-nadeel": "Landbouw: voor- en nadelen",
+  toets: "Toetsmodus",
+  "jagers-pakket": "Paragraafpakket: jagers",
+  "boeren-pakket": "Paragraafpakket: boeren",
+  "egypte-pakket": "Paragraafpakket: Egypte",
+};
+
 export function QuizHost({ moduleId, onExit }: Props) {
   const [run, setRun] = useState(0);
   const onAgain = () => setRun((r) => r + 1);
@@ -96,13 +114,14 @@ function QuizInner({
   onExit,
   onAgain,
 }: Props & { onAgain: () => void }) {
+  const title = MODULE_TITLES[moduleId];
   switch (moduleId) {
     case "flashcards":
       return <Flashcards onExit={onExit} onAgain={onAgain} />;
     case "match-begrippen":
       return <MatchBegrippen onExit={onExit} onAgain={onAgain} />;
     case "mc-begrippen":
-      return <McQuiz filter="begrip" onExit={onExit} onAgain={onAgain} moduleId={moduleId} />;
+      return <McQuiz title={title} filter="begrip" onExit={onExit} onAgain={onAgain} moduleId={moduleId} />;
     case "jaartallen-lijn":
       return <TimelineQuiz onExit={onExit} onAgain={onAgain} />;
     case "mc-jaartallen":
@@ -120,13 +139,13 @@ function QuizInner({
     case "voor-nadeel":
       return <VoorNadeelQuiz onExit={onExit} onAgain={onAgain} />;
     case "toets":
-      return <McQuiz filter="all" onExit={onExit} onAgain={onAgain} moduleId={moduleId} count={15} />;
+      return <McQuiz title={title} filter="all" onExit={onExit} onAgain={onAgain} moduleId={moduleId} count={15} />;
     case "jagers-pakket":
-      return <McQuiz filter="jagers" onExit={onExit} onAgain={onAgain} moduleId={moduleId} count={12} />;
+      return <McQuiz title={title} filter="jagers" onExit={onExit} onAgain={onAgain} moduleId={moduleId} count={12} />;
     case "boeren-pakket":
-      return <McQuiz filter="boeren" onExit={onExit} onAgain={onAgain} moduleId={moduleId} count={12} />;
+      return <McQuiz title={title} filter="boeren" onExit={onExit} onAgain={onAgain} moduleId={moduleId} count={12} />;
     case "egypte-pakket":
-      return <McQuiz filter="egypte" onExit={onExit} onAgain={onAgain} moduleId={moduleId} count={12} />;
+      return <McQuiz title={title} filter="egypte" onExit={onExit} onAgain={onAgain} moduleId={moduleId} count={12} />;
     default:
       return null;
   }
@@ -320,12 +339,14 @@ function MatchBegrippen({ onExit, onAgain }: { onExit: () => void; onAgain: () =
 }
 
 function McQuiz({
+  title = "Meerkeuze",
   filter,
   onExit,
   onAgain,
   moduleId,
   count = 10,
 }: {
+  title?: string;
   filter: "begrip" | "all" | Topic;
   onExit: () => void;
   onAgain: () => void;
@@ -342,6 +363,7 @@ function McQuiz({
   const [i, setI] = useState(0);
   const [correct, setCorrect] = useState(0);
   const scoreRef = useRef(0);
+  const [picked, setPicked] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ ok: boolean; text: string } | null>(
     null,
   );
@@ -355,11 +377,13 @@ function McQuiz({
       scoreRef.current += 1;
       setCorrect(scoreRef.current);
     }
+    setPicked(idx);
     setFeedback({ ok, text: q.uitleg });
   };
 
   const next = () => {
     setFeedback(null);
+    setPicked(null);
     if (i + 1 >= questions.length) {
       recordSession(moduleId, scoreRef.current, questions.length);
       setDone(true);
@@ -368,7 +392,7 @@ function McQuiz({
 
   if (done || questions.length === 0) {
     return (
-      <Shell title="Meerkeuze" onExit={onExit}>
+      <Shell title={title} onExit={onExit}>
         <Result
           correct={correct}
           total={questions.length}
@@ -381,24 +405,31 @@ function McQuiz({
 
   return (
     <Shell
-      title="Meerkeuze"
+      title={title}
       onExit={onExit}
       progress={`${i + 1}/${questions.length}`}
     >
       <p className="question">{q.vraag}</p>
       <div className="options">
-        {q.opties.map((o, idx) => (
-          <button
-            key={o}
-            type="button"
-            className="option"
-            disabled={!!feedback}
-            onClick={() => answer(idx)}
-          >
-            <span className="opt-letter">{String.fromCharCode(65 + idx)}</span>
-            {o}
-          </button>
-        ))}
+        {q.opties.map((o, idx) => {
+          let cls = "option";
+          if (feedback) {
+            if (idx === q.juist) cls += " correct";
+            else if (idx === picked) cls += " wrong";
+          }
+          return (
+            <button
+              key={o}
+              type="button"
+              className={cls}
+              disabled={!!feedback}
+              onClick={() => answer(idx)}
+            >
+              <span className="opt-letter">{String.fromCharCode(65 + idx)}</span>
+              {o}
+            </button>
+          );
+        })}
       </div>
       {feedback && (
         <Feedback ok={feedback.ok} text={feedback.text} onNext={next} />

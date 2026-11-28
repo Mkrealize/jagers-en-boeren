@@ -1,32 +1,33 @@
-# React + TypeScript + Vite
+# Jagers en boeren — interactief oefenen
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Oefenomgeving voor **MEMO 1A**, hoofdstuk 1 (§1.1–1.4), gericht op de toets van **woensdag 2 december**.
 
-Currently, two official plugins are available:
+## Wat zit erin
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+15 oefenmodi:
 
-## React Compiler
+- Begrippen-flitskaarten en koppelen
+- Meerkeuze (begrippen, jaartallen, gemengd)
+- Tijdlijn zetten
+- Oorzaken & gevolgen
+- Taakverdeling vs sociaal verschil
+- Egyptische sociale piramide
+- Nijl & seizoenen
+- Landbouw voor-/nadelen
+- Teksten kloppend maken
+- Paragraafpakketten + toetsmodus
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Voortgang wordt lokaal in de browser bewaard (`localStorage`).
 
-## Expanding the Oxlint configuration
+## Lokaal starten
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open http://127.0.0.1:5173/
+
+## Stof
+
+Gebaseerd op het lesboek: jagers-verzamelaars, agrarische revolutie, Egypte en de Nijl — begrippen, jaartallen en oorzaken-gevolgen.
