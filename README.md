@@ -1,33 +1,22 @@
-# Jagers en boeren — interactief oefenen
+# Jagers en boeren — oefenen
 
-Oefenomgeving voor **MEMO 1A**, hoofdstuk 1 (§1.1–1.4), gericht op de toets van **woensdag 2 december**.
+Interactieve leeromgeving voor **MEMO 1A** (§1.1–1.4), toets **2 december**.
 
-## Wat zit erin
+## Live
 
-15 oefenmodi:
+https://mkrealize.github.io/jagers-en-boeren/
 
-- Begrippen-flitskaarten en koppelen
-- Meerkeuze (begrippen, jaartallen, gemengd)
-- Tijdlijn zetten
+## Lokaal openen (zonder internet)
+
+Open `geschiedenis-oefenen.html` of `site/index.html` in je browser (dubbelklik).
+
+## Inhoud
+
+- Leerteksten per paragraaf
+- 24 begrippen met mastery
+- Flitskaarten, koppelen, meerkeuze
+- Jaartallen / tijdlijn
 - Oorzaken & gevolgen
 - Taakverdeling vs sociaal verschil
-- Egyptische sociale piramide
-- Nijl & seizoenen
-- Landbouw voor-/nadelen
-- Teksten kloppend maken
-- Paragraafpakketten + toetsmodus
-
-Voortgang wordt lokaal in de browser bewaard (`localStorage`).
-
-## Lokaal starten
-
-```bash
-npm install
-npm run dev
-```
-
-Open http://127.0.0.1:5173/
-
-## Stof
-
-Gebaseerd op het lesboek: jagers-verzamelaars, agrarische revolutie, Egypte en de Nijl — begrippen, jaartallen en oorzaken-gevolgen.
+- Egyptische piramide, Nijl-quiz
+- Invulteksten + toetsmodus (15 vragen)

@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#1e4d52" />
+<title>Jagers en boeren · oefenen tot in de puntjes</title>
+<style>
+:root{
+  --ink:#1a2422;--paper:#f2eee4;--sand:#e5d8c0;--nile:#2a6f6f;--nile2:#1e4d52;
+  --clay:#9a6236;--moss:#3d6b5a;--ok:#2f6b45;--bad:#8b3a2f;--line:rgba(26,36,34,.14);
+  --card:#fffdf8;--font:"Segoe UI",system-ui,sans-serif;--display:Georgia,"Times New Roman",serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:
+  radial-gradient(ellipse 90% 50% at 0% -10%,rgba(42,111,111,.16),transparent 55%),
+  radial-gradient(ellipse 70% 40% at 100% 0%,rgba(154,98,54,.12),transparent 50%),
+  var(--paper);color:var(--ink);font:450 16px/1.45 var(--font)}
+button,select{font:inherit}
+.app{max-width:920px;margin:0 auto;padding:0 1rem 4rem}
+.hero{position:relative;margin:0 -1rem 1.25rem;padding:2rem 1.25rem 1.5rem;color:#f7f3ea;overflow:hidden;min-height:280px;display:flex;flex-direction:column;justify-content:flex-end}
+.hero svg{position:absolute;inset:0;width:100%;height:100%}
+.hero-inner{position:relative;z-index:1;max-width:34rem;animation:rise .55s ease both}
+.eyebrow{letter-spacing:.08em;text-transform:uppercase;font-size:.75rem;opacity:.9;margin:0 0 .4rem}
+.hero h1{font:650 clamp(2.2rem,7vw,3.6rem)/.95 var(--display);margin:0;letter-spacing:-.02em}
+.hero p{margin:.75rem 0 0;opacity:.95}
+.stats{display:flex;flex-wrap:wrap;gap:1rem 1.5rem;margin-top:1.1rem}
+.stats strong{display:block;font:650 1.45rem/1 var(--display)}
+.stats span{font-size:.82rem;opacity:.85}
+.panel{background:rgba(255,253,248,.92);border:1px solid var(--line);padding:1rem 1.1rem;margin-bottom:1rem}
+.panel h2,.section-title{font:650 1.35rem/1.2 var(--display);margin:0 0 .5rem}
+.lead{color:rgba(26,36,34,.72);margin:.2rem 0 1rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:.7rem}
+.card-btn{text-align:left;padding:.9rem 1rem;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;gap:.3rem;transition:transform .15s,border-color .15s}
+.card-btn:hover{transform:translateY(-2px);border-color:rgba(42,111,111,.5)}
+.card-btn .tag{font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;color:var(--nile);font-weight:700}
+.card-btn strong{font:650 1.05rem/1.2 var(--display)}
+.card-btn .meta{font-size:.8rem;color:rgba(26,36,34,.55)}
+.btn{border:1px solid transparent;padding:.65rem 1rem;cursor:pointer;background:#dfe8e4}
+.btn.primary{background:var(--nile);color:#f7f3ea}
+.btn.primary:hover{background:var(--nile2)}
+.btn.ghost{background:transparent;border-color:var(--line)}
+.btn.danger{background:#f3e0dc;color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-row{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.9rem}
+.quiz-head{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:space-between;margin:1rem 0}
+.quiz-head h2{margin:0;font:650 1.25rem/1.2 var(--display)}
+.progress-pill{font-variant-numeric:tabular-nums;color:rgba(26,36,34,.65)}
+.illu{border:1px solid var(--line);background:var(--sand);margin-bottom:.9rem;overflow:hidden}
+.illu svg{display:block;width:100%;height:auto;max-height:180px}
+.q{font:650 1.25rem/1.3 var(--display);margin:0 0 .8rem}
+.options{display:grid;gap:.5rem}
+.option{display:flex;gap:.7rem;align-items:flex-start;text-align:left;padding:.8rem .9rem;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.option:hover:not(:disabled){border-color:rgba(42,111,111,.45)}
+.option.correct{background:#e6f2ea;border-color:rgba(47,107,69,.5)}
+.option.wrong{background:#f7e8e5;border-color:rgba(139,58,47,.45)}
+.opt-letter{font-weight:700;color:var(--nile);flex:0 0 1.3rem}
+.feedback{margin-top:.9rem;padding:.9rem;border:1px solid var(--line)}
+.feedback.ok{background:#e6f2ea}
+.feedback.bad{background:#f7e8e5}
+.flash{min-height:210px;padding:1.3rem;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;align-content:center;gap:.6rem}
+.flash .lbl{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--nile)}
+.flash .main{font:650 clamp(1.15rem,3vw,1.55rem)/1.25 var(--display)}
+.flash.flipped{background:linear-gradient(160deg,#fffdf8,#e7f0ee)}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}
+@media(max-width:700px){.match{grid-template-columns:1fr}}
+.chip{text-align:left;padding:.7rem .8rem;border:1px solid var(--line);background:var(--card);cursor:pointer}
+.chip.active{border-color:var(--nile);background:#e4f0ef}
+.chip.done{opacity:.4;text-decoration:line-through}
+.chip.shake{animation:shake .35s ease;border-color:var(--bad)}
+.timeline li{list-style:none;display:flex;justify-content:space-between;gap:.6rem;align-items:center;padding:.7rem .8rem;border:1px solid var(--line);background:var(--card);margin-bottom:.45rem}
+.arrow-btns button{width:2rem;height:2rem;border:1px solid var(--line);background:#dfe8e4;cursor:pointer}
+.fill{padding:1rem;border:1px solid var(--line);background:var(--card);line-height:1.75;font-size:1.05rem}
+.blank{margin:0 .15rem;padding:.2rem .35rem;border:1px dashed var(--nile);background:#eef6f5}
+.leer{display:grid;gap:1rem}
+.leer article{padding:1rem;border:1px solid var(--line);background:var(--card)}
+.leer h3{margin:0 0 .4rem;font:650 1.15rem/1.2 var(--display);color:var(--nile2)}
+.leer mark{background:rgba(42,111,111,.15);padding:0 .15rem}
+.begrip-item{padding:.85rem;border:1px solid var(--line);background:var(--card);margin-bottom:.55rem}
+.begrip-item h3{margin:0;font:650 1.05rem var(--display)}
+.tip{color:var(--clay);font-size:.92rem;margin:.35rem 0 0}
+.result{text-align:center;padding:1.6rem 1rem;border:1px solid var(--line);background:var(--card)}
+.result .score{font:650 2.6rem/1 var(--display);margin:0}
+.mastery{height:8px;background:rgba(26,36,34,.08);margin:.4rem 0 .8rem;overflow:hidden}
+.mastery>i{display:block;height:100%;background:var(--nile);width:0;transition:width .35s}
+.tabs{display:flex;flex-wrap:wrap;gap:.4rem;margin:0 0 1rem}
+.tabs button{border:1px solid var(--line);background:var(--card);padding:.45rem .7rem;cursor:pointer}
+.tabs button.on{background:var(--nile);color:#f7f3ea;border-color:var(--nile)}
+.hidden{display:none!important}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.footer-note{margin-top:2rem;font-size:.85rem;color:rgba(26,36,34,.55)}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<script>
+const DATA = {
+  toets: "Woensdag 2 december · MEMO 1A · §1.1–1.4",
+  leerdoelen: [
+    "Begrippen uit elke paragraaf uitleggen",
+    "Oorzaken en gevolgen koppelen (schema)",
+    "Belangrijke jaartallen kennen",
+    "Verschil taakverdeling ↔ sociale verschillen",
+    "Irrigatie, specialisatie en sociale lagen in Egypte uitleggen"
+  ],
+  paragrafen: [
+    {
+      id:"jagers",
+      titel:"1.1 Jagers en verzamelaars",
+      samenvatting:`De eerste mensen ontstonden in <mark>Afrika</mark> (ca. 4 miljoen v.C.). Rechtop lopen bevrijdde de handen. Later kwamen betere werktuigen, vuur en grotere hersenen. De <mark>moderne mens</mark> ontstond ca. 200.000 v.C. Andere mensensoorten (zoals Neanderthalers) stierven uit.
+Jagers-verzamelaars leefden van <mark>jacht, visserij en verzamelen</mark> (bestaansmiddelen). Ze trokken in kleine groepen (25–40) rond. Taken werden verdeeld (<mark>taakverdeling</mark>), maar er waren bijna geen <mark>sociale verschillen</mark>.
+<mark>Prehistorie</mark> = vóór het schrift (ongeschreven bronnen). <mark>Historie</mark> begint met schrijven. <mark>Cultuur</mark> = ideeën + manieren om die uit te drukken.`,
+      kern:["jagers-verzamelaars","bestaansmiddelen","taakverdeling","sociale verschillen","prehistorie","historie","cultuur","ongeschreven bronnen","steentijd"]
+    },
+    {
+      id:"boeren",
+      titel:"1.2–1.3 De eerste boeren",
+      samenvatting:`Rond 10.000–9000 v.C. begon in het <mark>Midden-Oosten</mark> de overgang naar landbouw: eerst meer voedsel door warmer klimaat, daarna experimenteren met zaaien/temmen, ten slotte noodzaak door bevolkingsgroei.
+<mark>Akkerbouw</mark> + <mark>veeteelt</mark> = <mark>landbouw</mark>. Archeologen noemen dit de <mark>agrarische revolutie</mark>: niet razendsnel in dagen, wél een snelle, enorme verandering voor die tijd.
+Gevolgen: vaste huizen/dorpen, groei, <mark>economie</mark> (onderhoud + verdeling arbeid), leiders, sociale verschillen, luxegoederen — maar ook zwaarder werk, ziektes en hongersnood-risico.`,
+      kern:["akkerbouw","veeteelt","landbouw","agrarische revolutie","economie","Catalhoyuk","Jericho"]
+    },
+    {
+      id:"egypte",
+      titel:"1.4 Egypte en de Nijl",
+      samenvatting:`De <mark>Nijl</mark> stroomt van <mark>zuid naar noord</mark> naar de zee. Jaarlijkse overstroming bracht <mark>vruchtbaar slib</mark>. Met dijken, kanalen en bassins ontstond <mark>irrigatielandbouw</mark>.
+Voedseloverschot → <mark>specialisatie</mark> → <mark>handel</mark> → steden (Memphis, Thebe) = <mark>stedelijke gemeenschap</mark>. Rond 3000 v.C. kwam <mark>brons</mark> (koper + tin).
+Grote <mark>sociale lagen</mark>: slaven → boeren/ambachtslieden → schrijvers → bestuurders/priesters → <mark>farao</mark>.`,
+      kern:["irrigatielandbouw","specialisatie","handel","stedelijke gemeenschap","brons","farao","sociale lagen","slavernij"]
+    }
+  ]
+};
+
+const BEGRIPPEN = [
+  {id:"jv",term:"Jagers-verzamelaars",def:"Mensen die leven van jacht, visserij en het verzamelen van eetbare planten, noten, wortels, bessen en paddenstoelen.",tip:"Ötzi: boog, leer, geen landbouw.",t:"jagers"},
+  {id:"bm",term:"Bestaansmiddelen",def:"De manier waarop mensen in hun levensonderhoud voorzien (eten, onderdak, enz.).",tip:"Vraag: hoe kwamen ze aan eten?",t:"jagers"},
+  {id:"tv",term:"Taakverdeling",def:"De manier waarop werk in een groep is verdeeld (bijv. man/vrouw of jong/oud).",tip:"Anders werk ≠ andere status.",t:"jagers"},
+  {id:"sv",term:"Sociale verschillen",def:"Verschillen in aanzien, macht of bezit tussen mensen.",tip:"Meer respect of mooiere wapens.",t:"jagers"},
+  {id:"pre",term:"Prehistorie",def:"Periode vóórdat mensen gingen schrijven; vooral bekend via ongeschreven bronnen.",tip:"Geen teksten → prehistorie.",t:"jagers"},
+  {id:"his",term:"Historie",def:"Periode vanaf het moment dat mensen teksten zijn gaan schrijven.",tip:"Schrijven = begin historie.",t:"jagers"},
+  {id:"cul",term:"Cultuur",def:"Alles wat te maken heeft met de ideeën van mensen en hoe ze die uitdrukken: gewoonten, regels, godsdienst, kunst, wetenschap.",tip:"Merel/griep is géén cultuur.",t:"jagers"},
+  {id:"ob",term:"Ongeschreven bronnen",def:"Overblijfselen zonder tekst: werktuigen, botten, aardewerk, rotsschilderingen.",tip:"Laten zien wat mensen deden, niet altijd dachten.",t:"jagers"},
+  {id:"st",term:"Steentijd",def:"Vroegste deel van de prehistorie, genoemd naar stenen werktuigen die het best bewaard bleven.",tip:"Hout en leer rotten vaak weg.",t:"jagers"},
+  {id:"ar",term:"Archeoloog",def:"Onderzoeker die het verleden bestudeert via overblijfselen in de grond.",tip:"Graaft naar sporen van vroeger.",t:"jagers"},
+  {id:"ak",term:"Akkerbouw",def:"Het verbouwen van gewassen (granen, groenten) op akkers.",tip:"Zaaien en oogsten.",t:"boeren"},
+  {id:"ve",term:"Veeteelt",def:"Het houden en fokken van dieren voor melk, vlees, wol of arbeid.",tip:"Geiten, schapen, runderen, varkens.",t:"boeren"},
+  {id:"la",term:"Landbouw",def:"De combinatie van akkerbouw en veeteelt.",tip:"Landbouw = akkerbouw + veeteelt.",t:"boeren"},
+  {id:"agr",term:"Agrarische revolutie",def:"De overgang van jagen-verzamelen naar landbouw. Langzaam, maar met enorme gevolgen.",tip:"Niet één jaar, wél radical.",t:"boeren"},
+  {id:"eco",term:"Economie",def:"Alles wat te maken heeft met levensonderhoud en de verdeling van de opbrengst van arbeid.",tip:"Bezit en werk — niet klimaat.",t:"boeren"},
+  {id:"sp",term:"Specialisatie",def:"Niet iedereen hoeft boer te zijn; mensen kiezen andere beroepen (ambacht, handel, bestuur).",tip:"Door voedseloverschot.",t:"egypte"},
+  {id:"ha",term:"Handel",def:"Het ruilen of verkopen van producten of diensten, binnen Egypte of met andere gebieden.",tip:"Ivoor, hout, edelstenen.",t:"egypte"},
+  {id:"sg",term:"Stedelijke gemeenschap",def:"Een stad waarin ambachtslieden, bestuurders, priesters, handelaren en boeren samenleven.",tip:"Memphis en Thebe.",t:"egypte"},
+  {id:"ir",term:"Irrigatielandbouw",def:"Landbouw waarbij mensen met dijken, kanalen en bassins water naar akkers brengen en vasthouden.",tip:"Actief water sturen.",t:"egypte"},
+  {id:"fa",term:"Farao",def:"De koning van Egypte: meeste macht, veel land, begraven met grote eer (soms piramides).",tip:"Top van de sociale piramide.",t:"egypte"},
+  {id:"sl",term:"Slavernij",def:"Mensen zijn eigendom van anderen (vaak krijgsgevangenen) zonder zeggenschap over hun leven.",tip:"Laagste status.",t:"egypte"},
+  {id:"sla",term:"Sociale lagen",def:"Groepen met verschillende status, macht en rijkdom in een samenleving.",tip:"Door land, beroepen en bestuur.",t:"egypte"},
+  {id:"br",term:"Brons",def:"Legering van koper en tin; rond 3000 v.C. in gebruik voor sterkere werktuigen.",tip:"Koper + tin = brons.",t:"egypte"},
+  {id:"ni",term:"Nijverheid",def:"Het maken van producten zoals gereedschap, kleding, meubels en sieraden.",tip:"Dingen maken, niet verbouwen.",t:"egypte"}
+];
+
+const JAREN = [
+  {id:"j1",jaar:"ca. 4 miljoen v.C.",sort:-4000000,e:"Eerste rechtop lopende aapmensen in Afrika"},
+  {id:"j2",jaar:"ca. 1,8 miljoen v.C.",sort:-1800000,e:"Rechtop lopende mens; betere werktuigen"},
+  {id:"j3",jaar:"ca. 400.000 v.C.",sort:-400000,e:"Neanderthalers verschijnen"},
+  {id:"j4",jaar:"ca. 200.000 v.C.",sort:-200000,e:"Moderne mens ontstaat in Afrika"},
+  {id:"j5",jaar:"ca. 40.000–35.000 v.C.",sort:-37500,e:"Neanderthalers sterven uit"},
+  {id:"j6",jaar:"ca. 10.000 v.C.",sort:-10000,e:"Begin overgang naar landbouw (Midden-Oosten)"},
+  {id:"j7",jaar:"ca. 9000 v.C.",sort:-9000,e:"Akkerbouw: bewust granen en groenten verbouwen"},
+  {id:"j8",jaar:"ca. 7000–6000 v.C.",sort:-6500,e:"Çatalhöyük: dichte nederzetting zonder straten"},
+  {id:"j9",jaar:"ca. 7000 v.C.",sort:-7000,e:"Jericho telt ongeveer 2000 inwoners"},
+  {id:"j10",jaar:"ca. 4000 v.C.",sort:-4000,e:"Landbouw langs de Nijl in Egypte"},
+  {id:"j11",jaar:"ca. 3000 v.C.",sort:-3000,e:"Overgang van steen naar brons"},
+  {id:"j12",jaar:"ca. 1450 v.C.",sort:-1450,e:"Ketting uit graf van hoge bestuurder (status)"},
+  {id:"j13",jaar:"ca. 1300 v.C.",sort:-1300,e:"Grafschildering Sennedjam en Iineferti"},
+  {id:"j14",jaar:"1991 n.C.",sort:1991,e:"Ontdekking van Ötzi in de Alpen"}
+];
+
+const OORZAKEN = [
+  {id:"o1",a:"Uitvinding van de landbouw",b:"Mensen gaan wonen op vaste plaatsen"},
+  {id:"o2",a:"Mens en dier onder één dak",b:"Er zijn meer ziektes"},
+  {id:"o3",a:"Grotere groepen / dorpen",b:"Er is behoefte aan leiders"},
+  {id:"o4",a:"Sociale verschillen ontstaan",b:"Behoefte aan dure spullen om status te tonen"},
+  {id:"o5",a:"Warmer klimaat in het Midden-Oosten",b:"Meer eetbare planten → mensen blijven langer op één plek"},
+  {id:"o6",a:"Bevolkingsgroei door meer voedsel",b:"Landbouw wordt noodzakelijk (fase 3)"},
+  {id:"o7",a:"Irrigatie zorgt voor voedseloverschot",b:"Specialisatie: niet iedereen hoeft boer te zijn"},
+  {id:"o8",a:"Specialisatie van ambachtslieden",b:"Handel ontstaat"},
+  {id:"o9",a:"Handel en specialisatie groeien",b:"Dorpen groeien uit tot steden (Memphis, Thebe)"},
+  {id:"o10",a:"Bezitten van land, vee en bestuur",b:"Grote verschillen in rijkdom en macht"},
+  {id:"o11",a:"Voedsel raakt op in een gebied",b:"Jagers-verzamelaars trekken verder"},
+  {id:"o12",a:"Kleine groepen jagers-verzamelaars",b:"Bijna geen sociale verschillen"},
+  {id:"o13",a:"Jaarlijkse overstroming van de Nijl",b:"Vruchtbaar slib op de oevers"},
+  {id:"o14",a:"Geen geschreven bronnen in de prehistorie",b:"We weten weinig over gedachten, taal en gevoelens"}
+];
+
+const TASKS = [
+  {t:"De mannen trekken ten oorlog tegen de vijand.",c:"taakverdeling"},
+  {t:"De zonen van één vrouw krijgen meer respect dan anderen.",c:"sociaal verschil"},
+  {t:"De oudere vrouwen zoeken wortels.",c:"taakverdeling"},
+  {t:"Eén man maakt alle visnetten voor de groep.",c:"taakverdeling"},
+  {t:"Eén man heeft veel mooiere wapens dan de andere mannen.",c:"sociaal verschil"}
+];
+
+const LAGEN = [
+  {l:"Slaven (vaak krijgsgevangenen)",r:1},
+  {l:"Boeren en eenvoudige ambachtslieden",r:2},
+  {l:"Schrijvers en bouwmeesters",r:3},
+  {l:"Belangrijke bestuurders en priesters",r:4},
+  {l:"Farao",r:5}
+];
+
+const PROS = [
+  {t:"Meer voedsel → bevolkingsgroei",c:"voordeel"},
+  {t:"Vaste woonplaatsen / dorpen",c:"voordeel"},
+  {t:"Later specialisatie mogelijk door overschot",c:"voordeel"},
+  {t:"Bezittingen kunnen opbouwen",c:"voordeel"},
+  {t:"Zwaarder en tijdrovender werk",c:"nadeel"},
+  {t:"Meer ziektes (dicht bij vee)",c:"nadeel"},
+  {t:"Eenzijdiger dieet dan jagers-verzamelaars",c:"nadeel"},
+  {t:"Hongersnood als de oogst mislukt",c:"nadeel"}
+];
+
+const MCS = [
+  {q:"Wat is het verschil tussen prehistorie en historie?",opts:["Steen vs metaal","Geen schrift vs (sommige) mensen die schrijven","Alleen Afrika vs wereld","Geen verschil"],juist:1,u:"Prehistorie = vóór het schrift.",t:"jagers"},
+  {q:"Hoe groot waren groepen jagers-verzamelaars ongeveer?",opts:["5–10","25–40","200–300","Duizenden"],juist:1,u:"Kleine groepen van 25 tot 40.",t:"jagers"},
+  {q:"Waarom bouwden jagers-verzamelaars meestal geen vaste huizen?",opts:["Ze konden geen muren maken","Ze trokken rond achter voedsel; tenten waren handiger","Er was geen hout","Het was verboden"],juist:1,u:"Zwervend bestaan.",t:"jagers"},
+  {q:"Waarom vinden archeologen bijna nooit touw van gras, maar soms wel vuursteen?",opts:["Gras bestond niet","Organisch materiaal rot; steen blijft","Ze maakten geen touw","Vuursteen was duurder"],juist:1,u:"Behalve in ijs/veen (Ötzi).",t:"jagers"},
+  {q:"Wanneer ontstond de moderne mens ongeveer?",opts:["4 miljoen v.C.","400.000 v.C.","200.000 v.C.","10.000 v.C."],juist:2,u:"Ca. 200.000 v.C. in Afrika.",t:"jagers"},
+  {q:"‘De mannen trekken ten oorlog.’ Dit is…",opts:["Sociaal verschil","Taakverdeling","Bestaansmiddel","Cultuur"],juist:1,u:"Een groep doet een taak = taakverdeling.",t:"jagers"},
+  {q:"Wat is landbouw?",opts:["Alleen akkerbouw","Alleen veeteelt","Akkerbouw + veeteelt","Handel in voedsel"],juist:2,u:"Beide samen.",t:"boeren"},
+  {q:"Waarom noemen archeologen de overgang een ‘revolutie’?",opts:["Het gebeurde in één jaar","Er waren oorlogen","Voor die tijd relatief snel + enorme gevolgen","Een koning beval het"],juist:2,u:"Langzaam, maar radical.",t:"boeren"},
+  {q:"Waar begonnen mensen als eerste met landbouw?",opts:["Egypte","China","Midden-Oosten","Europa"],juist:2,u:"Wild graan + tembare dieren.",t:"boeren"},
+  {q:"Mens en dier onder één dak → ?",opts:["Behoefte aan leiders","Meer ziektes","Vaste woonplaatsen","Dure spullen"],juist:1,u:"Ziektes door dicht bij vee.",t:"boeren"},
+  {q:"Welke zinnen horen bij ‘economie’?",opts:["Klimaat en grottekeningen","Meer bezit dan anderen + keuze om geen boer te worden","Alleen godsdienst","Alleen leiderschap"],juist:1,u:"Levensonderhoud en verdeling van arbeid.",t:"boeren"},
+  {q:"Nadeel van de komst van landbouw?",opts:["Gevarieerder dieet","Minder ziektes","Zwaarder werk, ziektes, hongersnood-risico","Geen dorpen meer"],juist:2,u:"Nadelen naast voordelen.",t:"boeren"},
+  {q:"Welke kant stroomt de Nijl?",opts:["Noord → zuid","Zuid → noord (naar de zee)","Oost → west","De Nijl stroomt niet"],juist:1,u:"Van hoogland naar Middellandse Zee.",t:"egypte"},
+  {q:"Wat is irrigatielandbouw?",opts:["Alleen wachten op overstroming","Water sturen met dijken, kanalen en bassins","Landbouw zonder water","Alleen vissen"],juist:1,u:"Actief waterbeheer.",t:"egypte"},
+  {q:"Wat bracht de jaarlijkse overstroming vooral?",opts:["Zout","Vruchtbaar slib","IJs","Alleen vis"],juist:1,u:"Slib maakte oevers vruchtbaar.",t:"egypte"},
+  {q:"Wat is specialisatie?",opts:["Iedereen boer","Niet iedereen boer; andere beroepen","Alleen de farao werkt","Dieren temmen"],juist:1,u:"Door voedseloverschot.",t:"egypte"},
+  {q:"Rond wanneer brons?",opts:["9000 v.C.","4000 v.C.","3000 v.C.","1300 v.C."],juist:2,u:"Ca. 3000 v.C. = koper + tin.",t:"egypte"},
+  {q:"Sociale lagen laag → hoog?",opts:["Farao → boeren → slaven","Slaven → boeren → schrijvers → bestuurders → farao","Iedereen gelijk","Boeren → farao → slaven"],juist:1,u:"Piramide van onder naar boven.",t:"egypte"},
+  {q:"Waarom huizen náást het groene gebied?",opts:["Het was heilig","Akkers + overstroming; hoger/droger wonen","Farao verbood groen","Alleen daar steen"],juist:1,u:"Bescherm akkers en voeten.",t:"egypte"},
+  {q:"Waarom moeilijk te weten wat prehistorische mensen dachten toen ze boer werden?",opts:["Kleinere hersenen","Langzame overgang in kleine stapjes + geen geschreven bronnen","Taal bestond pas later","Er is niets bewaard"],juist:1,u:"Twee juiste redenen uit het boek.",t:"jagers"},
+  {q:"In Thebe/Memphis: niet alle inwoners verbouwden voedsel. Gevolg?",opts:["Niemand hing van boeren af","Een deel hing van boeren af; boeren maakten meer voedsel dan jagers","Iedereen jaagde","Er was geen handel"],juist:1,u:"Specialisatie → afhankelijkheid → overschot.",t:"egypte"},
+  {q:"Chronologische volgorde die klopt?",opts:["Brons → moderne mens → landbouw → Ötzi gevonden","Moderne mens → landbouw Midden-Oosten → brons → Ötzi 1991","Landbouw → moderne mens → prehistorie","Egypte 4000 → Çatalhöyük → Neanderthalers"],juist:1,u:"200.000 → ~10.000/9000 → ~3000 → 1991.",t:"algemeen"}
+];
+
+const FILLS = [
+  {tekst:["Neanderthalers hebben de moderne mens "," ontmoet. Zij leefden van ",". Er hebben "," andere mensensoorten bestaan."],
+   blanks:[{opts:["wel","geen"],ok:"wel"},{opts:["de jacht","de landbouw"],ok:"de jacht"},{opts:["ooit nog","nooit"],ok:"ooit nog"}],
+   u:"Overlap; jacht; meerdere mensensoorten."},
+  {tekst:["In steden verbouwden "," inwoners hun eigen voedsel. "," was afhankelijk van de boeren. Boeren zorgden voor "," voedsel dan jagers-verzamelaars."],
+   blanks:[{opts:["Niet alle","Alle"],ok:"Niet alle"},{opts:["Een aantal inwoners","Niemand"],ok:"Een aantal inwoners"},{opts:["meer","minder"],ok:"meer"}],
+   u:"Specialisatie → afhankelijkheid → overschot."},
+  {tekst:["Brons is "," + ",", rond "," v.C."],
+   blanks:[{opts:["koper","ijzer"],ok:"koper"},{opts:["tin","goud"],ok:"tin"},{opts:["3000","9000"],ok:"3000"}],
+   u:"Koper + tin = brons."},
+  {tekst:["Landbouw is ",". De overgang heet de ","."],
+   blanks:[{opts:["akkerbouw + veeteelt","alleen jacht"],ok:"akkerbouw + veeteelt"},{opts:["agrarische revolutie","industriële revolutie"],ok:"agrarische revolutie"}],
+   u:"Kernbegrippen §2."},
+  {tekst:["De Nijl stroomt van "," naar ",". Tijdens de overstroming kwam er "," op de oevers."],
+   blanks:[{opts:["zuid","noord"],ok:"zuid"},{opts:["noord (zee)","zuid (bergen)"],ok:"noord (zee)"},{opts:["vruchtbaar slib","zout"],ok:"vruchtbaar slib"}],
+   u:"Zuid→noord; slib."}
+];
+
+const KEY="memo-html-v2";
+const store={load(){try{return Object.assign({done:{},known:[],mastery:{},sessions:0},JSON.parse(localStorage.getItem(KEY)||"{}"))}catch(e){return{done:{},known:[],mastery:{},sessions:0}}},save(p){localStorage.setItem(KEY,JSON.stringify(p))}};
+let S=store.load();
+function save(){store.save(S)}
+function shuffle(a){const x=[...a];for(let i=x.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[x[i],x[j]]=[x[j],x[i]]}return x}
+function pick(a,n){return shuffle(a).slice(0,Math.min(n,a.length))}
+function el(html){const d=document.createElement("div");d.innerHTML=html.trim();return d.firstChild}
+function clear(node){while(node.firstChild)node.removeChild(node.firstChild)}
+
+const app=document.getElementById("app");
+let view="home", run=0;
+
+function heroSvg(){return `<svg viewBox="0 0 900 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#1e3a4c"/><stop offset="55%" stop-color="#3d6b5a"/><stop offset="100%" stop-color="#c9a66b"/></linearGradient></defs><rect width="900" height="320" fill="url(#g)"/><circle cx="720" cy="70" r="40" fill="#f0d9a0" opacity=".9"/><path d="M0 210 Q200 180 400 205 T900 220 L900 320 L0 320 Z" fill="#8a6a45" opacity=".5"/><path d="M420 0 C435 60 415 120 430 180 C445 240 420 280 440 320 L390 320 C375 270 400 230 385 180 C370 120 390 60 375 0 Z" fill="#2a6f6f" opacity=".85"/></svg>`}
+function nileSvg(){return `<div class="illu"><svg viewBox="0 0 640 160"><rect width="640" height="160" fill="#d4c4a8"/><path d="M0 100 Q160 80 320 95 T640 90 L640 160 L0 160 Z" fill="#c9a66b"/><path d="M300 0 C310 40 290 80 305 120 C318 145 300 155 310 160 L270 160 C260 140 280 110 268 80 C255 40 275 20 265 0 Z" fill="#2f6f6a"/><ellipse cx="320" cy="36" rx="70" ry="28" fill="#4a9a6a" opacity=".85"/></svg></div>`}
+function floodSvg(){return `<div class="illu"><svg viewBox="0 0 660 150"><rect width="660" height="150" fill="#ebe4d4"/><rect x="20" y="20" width="180" height="90" fill="#d4c4a8"/><rect x="30" y="40" width="160" height="50" fill="#3d8a9a" opacity=".85"/><text x="110" y="135" text-anchor="middle" font-size="12" fill="#4a3f35">Overstroming</text><rect x="240" y="20" width="180" height="90" fill="#d4c4a8"/><rect x="250" y="70" width="160" height="20" fill="#3d8a9a" opacity=".7"/><rect x="250" y="85" width="160" height="12" fill="#6b8a4a"/><text x="330" y="135" text-anchor="middle" font-size="12" fill="#4a3f35">Slib</text><rect x="460" y="20" width="180" height="90" fill="#d4c4a8"/><rect x="475" y="55" width="40" height="35" fill="#5cb87a"/><rect x="525" y="55" width="40" height="35" fill="#5cb87a"/><rect x="575" y="55" width="40" height="35" fill="#5cb87a"/><text x="550" y="135" text-anchor="middle" font-size="12" fill="#4a3f35">Irrigatie</text></svg></div>`}
+
+const MODES=[
+  {id:"leer",title:"Leertekst (eerst lezen!)",tag:"Basis",desc:"Korte, scherpe samenvatting per paragraaf — stamp dit eerst."},
+  {id:"lijst",title:"Begrippenlijst + mastery",tag:"Begrippen",desc:"Alle begrippen met tip. Wordt groener naarmate je ze kent."},
+  {id:"flash",title:"Flitskaarten",tag:"Begrippen",desc:"Draai, oordeel eerlijk: ken ik / nog oefenen."},
+  {id:"match",title:"Begrippen koppelen",tag:"Begrippen",desc:"Term ↔ definitie. Fouten tellen mee."},
+  {id:"mc",title:"Meerkeuze training",tag:"Mix",desc:"12 vragen met uitleg na elk antwoord."},
+  {id:"jaren",title:"Tijdlijn zetten",tag:"Jaartallen",desc:"Zet gebeurtenissen van oud naar nieuw."},
+  {id:"jarenmc",title:"Jaartallen-quiz",tag:"Jaartallen",desc:"Welk jaartal hoort bij welke gebeurtenis?"},
+  {id:"oorzaak",title:"Oorzaken & gevolgen",tag:"Schema",desc:"Exact wat de docent vraagt te leren."},
+  {id:"taak",title:"Taakverdeling of sociaal?",tag:"Begrippen",desc:"Klassieker — train het verschil hard."},
+  {id:"piramide",title:"Egyptische sociale piramide",tag:"Egypte",desc:"Zet lagen van laag naar hoog."},
+  {id:"nijl",title:"Nijl & seizoenen",tag:"Egypte",desc:"Stroming, slib, irrigatie, seizoenen."},
+  {id:"pros",title:"Landbouw: voor & nadeel",tag:"Gevolgen",desc:"Sorteer uitspraken."},
+  {id:"invul",title:"Tekst kloppend maken",tag:"Toepassing",desc:"Kies het juiste woord, zoals in het boek."},
+  {id:"toets",title:"Toetsmodus (15 vragen)",tag:"2 december",desc:"Gemengd examen. Herhaal tot ≥90%."},
+  {id:"jarenlijst",title:"Jaartallen-overzicht",tag:"Stampen",desc:"Alle jaartallen op een rij."}
+];
+
+function masteryPct(){
+  const ids=BEGRIPPEN.map(b=>b.id); let k=0;
+  ids.forEach(id=>{if((S.mastery[id]||0)>=2)k++});
+  return Math.round(100*k/ids.length);
+}
+
+function render(){
+  clear(app);
+  if(view==="home") return renderHome();
+  if(view==="leer") return renderLeer();
+  if(view==="lijst") return renderLijst();
+  if(view==="jarenlijst") return renderJarenLijst();
+  startMode(view);
+}
+
+function renderHome(){
+  const m=masteryPct();
+  app.innerHTML=`
+  <header class="hero">${heroSvg()}<div class="hero-inner">
+    <p class="eyebrow">${DATA.toets}</p>
+    <h1>Jagers en boeren</h1>
+    <p>Uitgebreid oefenen tot in de puntjes: eerst begrijpen, dan stampen, dan toetsen.</p>
+    <div class="stats">
+      <div><strong>${Object.keys(S.done).length}</strong><span>modi geoefend</span></div>
+      <div><strong>${m}%</strong><span>begrippen-mastery</span></div>
+      <div><strong>${S.sessions||0}</strong><span>sessies</span></div>
+    </div>
+  </div></header>
+  <div class="panel">
+    <h2>Leerplan (doe dit in volgorde)</h2>
+    <ol>
+      <li>Lees de <button class="btn ghost" data-go="leer">leertekst</button></li>
+      <li>Stamp de <button class="btn ghost" data-go="lijst">begrippenlijst</button> + flitskaarten</li>
+      <li>Train <button class="btn ghost" data-go="oorzaak">oorzaken-gevolgen</button> en <button class="btn ghost" data-go="jaren">jaartallen</button></li>
+      <li>Sluit af met <button class="btn ghost" data-go="toets">toetsmodus</button> tot 90%+</li>
+    </ol>
+    <div class="mastery"><i style="width:${m}%"></i></div>
+    <p class="lead">Mastery groeit als je begrippen bij flitskaarten op “Ken ik” zet (2×).</p>
+  </div>
+  <h2 class="section-title">Alle oefenmodi</h2>
+  <p class="lead">Elke ronde schudt de vragen. Foute antwoorden krijgen altijd uitleg.</p>
+  <div class="grid" id="modes"></div>
+  <p class="footer-note">Gebaseerd op MEMO 1A / jouw lesboek. Werkt offline. Voortgang blijft bewaard in deze browser.</p>`;
+  const g=app.querySelector("#modes");
+  MODES.forEach(m=>{
+    const times=S.done[m.id]||0;
+    const b=el(`<button class="card-btn" type="button"><span class="tag">${m.tag}</span><strong>${m.title}</strong><span>${m.desc}</span><span class="meta">${times?times+"× gedaan":"Nog niet gedaan"}</span></button>`);
+    b.onclick=()=>{view=m.id;run++;render()};
+    g.appendChild(b);
+  });
+  app.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>{view=b.dataset.go;run++;render()});
+}
+
+function shell(title, bodyHtml, prog=""){
+  app.innerHTML=`<div class="quiz-head"><button class="btn ghost" id="back" type="button">← Overzicht</button><h2>${title}</h2><span class="progress-pill">${prog}</span></div>${bodyHtml}`;
+  app.querySelector("#back").onclick=()=>{view="home";render()};
+}
+
+function renderLeer(){
+  shell("Leertekst", `<div class="leer">${DATA.paragrafen.map(p=>`
+    <article>
+      <h3>${p.titel}</h3>
+      <p>${p.samenvatting}</p>
+      <p class="tip">Kernbegrippen: ${p.kern.join(" · ")}</p>
+    </article>`).join("")}
+    <div class="btn-row"><button class="btn primary" id="next" type="button">Verder naar flitskaarten</button></div>
+  `);
+  app.querySelector("#next").onclick=()=>{view="flash";run++;render()};
+}
+
+function renderLijst(){
+  shell("Begrippenlijst", `<div>${BEGRIPPEN.map(b=>{
+    const m=S.mastery[b.id]||0;
+    return `<div class="begrip-item"><h3>${b.term} ${m>=2?"✓":""}</h3><p>${b.def}</p><p class="tip">Tip: ${b.tip}</p></div>`;
+  }).join("")}</div>`);
+}
+
+function renderJarenLijst(){
+  const sorted=[...JAREN].sort((a,b)=>a.sort-b.sort);
+  shell("Jaartallen", `<div>${sorted.map(j=>`<div class="begrip-item"><h3>${j.jaar}</h3><p>${j.e}</p></div>`).join("")}</div>`);
+}
+
+function record(mode, extraKnown=[]){
+  S.done[mode]=(S.done[mode]||0)+1;
+  S.sessions=(S.sessions||0)+1;
+  extraKnown.forEach(id=>{S.mastery[id]=(S.mastery[id]||0)+1; if(!S.known.includes(id))S.known.push(id)});
+  save();
+}
+
+function resultBox(correct,total,again){
+  const pct=total?Math.round(100*correct/total):0;
+  let msg="Nog even bijspijkeren.";
+  if(pct>=90) msg="Tot in de puntjes — klaar voor 2 december!";
+  else if(pct>=70) msg="Sterk. Herhaal vooral de missers.";
+  else if(pct>=50) msg="Goede basis. Focus op begrippen die misgingen.";
+  const wrap=el(`<div class="result"><p class="score">${correct}/${total}</p><p>${pct}%</p><p>${msg}</p><div class="btn-row" style="justify-content:center"><button class="btn primary" id="again" type="button">Opnieuw</button><button class="btn ghost" id="home" type="button">Overzicht</button></div></div>`);
+  wrap.querySelector("#again").onclick=again;
+  wrap.querySelector("#home").onclick=()=>{view="home";render()};
+  return wrap;
+}
+
+function startMode(mode){
+  if(mode==="flash") return modeFlash();
+  if(mode==="match") return modeMatch(BEGRIPPEN.map(b=>({id:b.id,a:b.term,b:b.def})),"Begrippen koppelen","Begrip","Definitie","match");
+  if(mode==="oorzaak") return modeMatch(OORZAKEN.map(o=>({id:o.id,a:o.a,b:o.b})),"Oorzaken & gevolgen","Oorzaak","Gevolg","oorzaak");
+  if(mode==="mc") return modeMC(pick(MCS,12),"Meerkeuze training","mc");
+  if(mode==="toets") return modeMC(pick(MCS,15),"Toetsmodus","toets");
+  if(mode==="jaren") return modeOrder(pick(JAREN,6).map(j=>({id:j.id,label:j.e+" ("+j.jaar+")",sort:j.sort})),"Tijdlijn zetten","jaren");
+  if(mode==="piramide") return modeOrder(shuffle(LAGEN.map((x,i)=>({id:String(i),label:x.l,sort:x.r}))),"Sociale piramide","piramide");
+  if(mode==="jarenmc") return modeJarenMC();
+  if(mode==="taak") return modeBinary(shuffle(TASKS).map((x,i)=>({id:String(i),q:x.t,ok:x.c,opts:["taakverdeling","sociaal verschil"]})),"Taakverdeling of sociaal?","taak");
+  if(mode==="pros") return modeBinary(shuffle(PROS).map((x,i)=>({id:String(i),q:x.t,ok:x.c,opts:["voordeel","nadeel"]})),"Landbouw voor/nadeel","pros");
+  if(mode==="invul") return modeFill();
+  if(mode==="nijl") return modeNijl();
+  view="home";render();
+}
+
+function modeFlash(){
+  const deck=shuffle(BEGRIPPEN); let i=0,flip=false,known=[];
+  const paint=()=>{
+    if(i>=deck.length){record("flash",known); shell("Flitskaarten",""); app.appendChild(resultBox(known.length,deck.length,()=>{run++;modeFlash()})); return;}
+    const c=deck[i];
+    shell("Flitskaarten", `${nileSvg()}
+      <button class="flash ${flip?"flipped":""}" id="card" type="button">
+        <span class="lbl">${flip?"Definitie":"Begrip"} · ${c.t}</span>
+        <span class="main">${flip?c.def:c.term}</span>
+        <span class="tip">${flip?"Tip: "+c.tip:"Tik om te draaien"}</span>
+      </button>
+      <div class="btn-row" id="acts"></div>`, `${i+1}/${deck.length}`);
+    app.querySelector("#card").onclick=()=>{flip=!flip;paint()};
+    if(flip){
+      const acts=app.querySelector("#acts");
+      const no=el(`<button class="btn danger" type="button">Nog oefenen</button>`);
+      const yes=el(`<button class="btn primary" type="button">Ken ik</button>`);
+      no.onclick=()=>{flip=false;i++;paint()};
+      yes.onclick=()=>{known.push(c.id);flip=false;i++;paint()};
+      acts.append(no,yes);
+    }
+  };
+  paint();
+}
+
+function modeMatch(pairsAll,title,left,right,modeId){
+  const pairs=pick(pairsAll,6);
+  const rights=shuffle(pairs.map(p=>p.b));
+  let sel=null, matched={}, mistakes=0;
+  const paint=()=>{
+    if(Object.keys(matched).length===pairs.length){
+      record(modeId); shell(title,""); app.appendChild(resultBox(Math.max(0,pairs.length-mistakes),pairs.length,()=>{run++;modeMatch(pairsAll,title,left,right,modeId)})); return;
+    }
+    shell(title, `<p class="lead">Kies links, daarna rechts de juiste match.</p><div class="match">
+      <div><div class="tip">${left}</div>${pairs.map(p=>`<button class="chip ${sel===p.id?"active":""} ${matched[p.id]?"done":""}" data-l="${p.id}" ${matched[p.id]?"disabled":""} type="button">${p.a}</button>`).join("")}</div>
+      <div><div class="tip">${right}</div>${rights.map(b=>`<button class="chip" data-r="${encodeURIComponent(b)}" ${Object.values(matched).includes(b)?"disabled":""} type="button">${b}</button>`).join("")}</div>
+    </div><p class="tip">Foutpogingen: ${mistakes}</p>`);
+    app.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{sel=b.dataset.l;paint()});
+    app.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{
+      if(!sel) return;
+      const item=pairs.find(p=>p.id===sel);
+      const val=decodeURIComponent(b.dataset.r);
+      if(item.b===val){matched[sel]=val;sel=null;paint()}
+      else{mistakes++; b.classList.add("shake"); setTimeout(()=>b.classList.remove("shake"),400)}
+    });
+  };
+  paint();
+}
+
+function modeMC(items,title,modeId){
+  let i=0,score=0,picked=null,fb=null;
+  const paint=()=>{
+    if(i>=items.length){record(modeId); shell(title,""); app.appendChild(resultBox(score,items.length,()=>{run++;modeMC(pick(MCS,items.length),title,modeId)})); return;}
+    const q=items[i];
+    shell(title, `<p class="q">${q.q}</p><div class="options" id="opts"></div><div id="fb"></div>`, `${i+1}/${items.length}`);
+    const opts=app.querySelector("#opts");
+    q.opts.forEach((o,idx)=>{
+      const btn=el(`<button class="option ${fb?(idx===q.juist?"correct":(idx===picked?"wrong":"")):""}" type="button" ${fb?"disabled":""}><span class="opt-letter">${String.fromCharCode(65+idx)}</span><span>${o}</span></button>`);
+      btn.onclick=()=>{
+        if(fb) return;
+        picked=idx; const ok=idx===q.juist; if(ok) score++;
+        fb={ok,u:q.u}; paint();
+        // re-get after paint
+      };
+      opts.appendChild(btn);
+    });
+    if(fb){
+      // need to show feedback - but paint rebuilt. Fix by handling feedback in same paint after buttons
+    }
+  };
+  // rewrite with proper feedback flow
+  const go=()=>{
+    if(i>=items.length){record(modeId); shell(title,""); app.appendChild(resultBox(score,items.length,()=>{run++;modeMC(pick(MCS,items.length),title,modeId)})); return;}
+    const q=items[i];
+    shell(title, `<p class="q">${q.q}</p><div class="options" id="opts"></div><div id="fb"></div>`, `${i+1}/${items.length}`);
+    let answered=false;
+    q.opts.forEach((o,idx)=>{
+      const btn=el(`<button class="option" type="button"><span class="opt-letter">${String.fromCharCode(65+idx)}</span><span>${o}</span></button>`);
+      btn.onclick=()=>{
+        if(answered) return; answered=true;
+        const ok=idx===q.juist; if(ok) score++;
+        [...app.querySelectorAll(".option")].forEach((b,j)=>{b.disabled=true; if(j===q.juist)b.classList.add("correct"); else if(j===idx&&!ok)b.classList.add("wrong")});
+        const box=el(`<div class="feedback ${ok?"ok":"bad"}"><strong>${ok?"Goed!":"Nog niet"}</strong><p>${q.u}</p><button class="btn primary" id="next" type="button">Verder</button></div>`);
+        app.querySelector("#fb").appendChild(box);
+        box.querySelector("#next").onclick=()=>{i++;go()};
+      };
+      app.querySelector("#opts").appendChild(btn);
+    });
+  };
+  go();
+}
+
+function modeOrder(items,title,modeId){
+  let order=shuffle(items.map(x=>x.id));
+  const correct=[...items].sort((a,b)=>a.sort-b.sort);
+  const paint=(checked=false)=>{
+    if(checked){
+      const score=order.filter((id,idx)=>id===correct[idx].id).length;
+      record(modeId);
+      shell(title, `<p class="lead">Juiste volgorde:</p><ol>${correct.map(c=>`<li><strong>${c.label}</strong></li>`).join("")}</ol>`);
+      app.appendChild(resultBox(score,order.length,()=>{run++;modeOrder(items,title,modeId)}));
+      return;
+    }
+    shell(title, `<p class="lead">Boven = eerst / laagste status. Gebruik de pijlen.</p><ul class="timeline" id="list" style="padding:0;margin:0"></ul><div class="btn-row"><button class="btn primary" id="check" type="button">Controleren</button></div>`);
+    const list=app.querySelector("#list");
+    order.forEach(id=>{
+      const item=items.find(x=>x.id===id);
+      const li=el(`<li><div>${item.label}</div><div class="arrow-btns"><button type="button" data-d="-1">↑</button><button type="button" data-d="1">↓</button></div></li>`);
+      li.querySelectorAll("button").forEach(b=>b.onclick=()=>{
+        const dir=Number(b.dataset.d); const i=order.indexOf(id); const j=i+dir; if(j<0||j>=order.length)return;
+        [order[i],order[j]]=[order[j],order[i]]; paint();
+      });
+      list.appendChild(li);
+    });
+    app.querySelector("#check").onclick=()=>paint(true);
+  };
+  paint();
+}
+
+function modeJarenMC(){
+  const qs=pick(JAREN,8).map(j=>{
+    const wrong=pick(JAREN.filter(x=>x.id!==j.id),3).map(x=>x.jaar);
+    const opts=shuffle([j.jaar,...wrong]);
+    return {q:`Wanneer: ${j.e}?`,opts,juist:opts.indexOf(j.jaar),u:`${j.e} → ${j.jaar}`};
+  });
+  modeMC(qs,"Jaartallen-quiz","jarenmc");
+}
+
+function modeBinary(items,title,modeId){
+  let i=0,score=0;
+  const go=()=>{
+    if(i>=items.length){record(modeId); shell(title,""); app.appendChild(resultBox(score,items.length,()=>{run++;modeBinary(shuffle(items),title,modeId)})); return;}
+    const it=items[i];
+    shell(title, `<p class="q">${it.q}</p><div class="btn-row" id="opts"></div><div id="fb"></div>`, `${i+1}/${items.length}`);
+    let answered=false;
+    it.opts.forEach(o=>{
+      const b=el(`<button class="btn primary" type="button">${o}</button>`);
+      b.onclick=()=>{
+        if(answered)return; answered=true;
+        const ok=o===it.ok; if(ok)score++;
+        app.querySelector("#fb").appendChild(el(`<div class="feedback ${ok?"ok":"bad"}"><strong>${ok?"Goed!":"Nog niet"}</strong><p>${ok?"Juist.":"Dit is: <strong>"+it.ok+"</strong>."}</p><button class="btn primary" id="next" type="button">Verder</button></div>`));
+        app.querySelectorAll("#opts .btn").forEach(x=>x.disabled=true);
+        app.querySelector("#next").onclick=()=>{i++;go()};
+      };
+      app.querySelector("#opts").appendChild(b);
+    });
+  };
+  go();
+}
+
+function modeFill(){
+  const items=shuffle(FILLS); let i=0,score=0,answers={};
+  const go=()=>{
+    if(i>=items.length){record("invul"); shell("Tekst kloppend maken",""); app.appendChild(resultBox(score,items.length,()=>{run++;modeFill()})); return;}
+    const it=items[i]; answers={};
+    let html=`<p class="fill">`;
+    it.tekst.forEach((part,idx)=>{
+      html+=part;
+      if(idx<it.blanks.length){
+        const bl=it.blanks[idx];
+        html+=`<select class="blank" data-i="${idx}"><option value="">…</option>${bl.opts.map(o=>`<option value="${o}">${o}</option>`).join("")}</select>`;
+      }
+    });
+    html+=`</p><div class="btn-row"><button class="btn primary" id="check" type="button">Controleren</button></div><div id="fb"></div>`;
+    shell("Tekst kloppend maken", html, `${i+1}/${items.length}`);
+    app.querySelector("#check").onclick=()=>{
+      const vals=[...app.querySelectorAll("select")].map(s=>s.value);
+      if(vals.some(v=>!v)) return;
+      const ok=vals.every((v,idx)=>v===it.blanks[idx].ok);
+      if(ok) score++;
+      app.querySelectorAll("select").forEach(s=>s.disabled=true);
+      app.querySelector("#check").disabled=true;
+      app.querySelector("#fb").appendChild(el(`<div class="feedback ${ok?"ok":"bad"}"><strong>${ok?"Goed!":"Nog niet"}</strong><p>${it.u}</p><button class="btn primary" id="next" type="button">Verder</button></div>`));
+      app.querySelector("#next").onclick=()=>{i++;go()};
+    };
+  };
+  go();
+}
+
+function modeNijl(){
+  const qs=[
+    {q:"Welke kant stroomt de Nijl?",opts:["Noord → zuid","Zuid → noord naar de zee","Oost → west"],juist:1,u:"Van zuidelijke hooglanden naar de Middellandse Zee."},
+    {q:"Wat bracht de overstroming vooral?",opts:["Zout","Vruchtbaar slib","IJs"],juist:1,u:"Slib maakte de oevers vruchtbaar."},
+    {q:"Irrigatielandbouw is…",opts:["Alleen hopen op regen","Water sturen met dijken, kanalen en bassins","Alleen vissen"],juist:1,u:"Actief waterbeheer."},
+    {q:"Land onder water, slib afzetten =",opts:["Zaaitijd","Overstromingstijd","Oogsttijd"],juist:1,u:"Overstromingstijd."},
+    {q:"Water zakt, natte grond, zaaien =",opts:["Overstromingstijd","Zaaitijd","Oogsttijd"],juist:1,u:"Zaaitijd."},
+    {q:"Gewassen oogsten =",opts:["Zaaitijd","Overstromingstijd","Oogsttijd"],juist:2,u:"Oogsttijd."},
+    {q:"Waarom huizen naast het groen?",opts:["Heilig land","Akkers + overstroming; droger/hoger wonen","Verboden door farao"],juist:1,u:"Bescherm akkers en voeten."}
+  ];
+  // custom with illustration
+  let i=0,score=0;
+  const go=()=>{
+    if(i>=qs.length){record("nijl"); shell("Nijl & seizoenen",""); app.appendChild(resultBox(score,qs.length,()=>{run++;modeNijl()})); return;}
+    const q=qs[i];
+    shell("Nijl & seizoenen", `${floodSvg()}<p class="q">${q.q}</p><div class="options" id="opts"></div><div id="fb"></div>`, `${i+1}/${qs.length}`);
+    let answered=false;
+    q.opts.forEach((o,idx)=>{
+      const btn=el(`<button class="option" type="button"><span class="opt-letter">${String.fromCharCode(65+idx)}</span><span>${o}</span></button>`);
+      btn.onclick=()=>{
+        if(answered)return; answered=true;
+        const ok=idx===q.juist; if(ok)score++;
+        [...app.querySelectorAll(".option")].forEach((b,j)=>{b.disabled=true; if(j===q.juist)b.classList.add("correct"); else if(j===idx&&!ok)b.classList.add("wrong")});
+        app.querySelector("#fb").appendChild(el(`<div class="feedback ${ok?"ok":"bad"}"><strong>${ok?"Goed!":"Nog niet"}</strong><p>${q.u}</p><button class="btn primary" id="next" type="button">Verder</button></div>`));
+        app.querySelector("#next").onclick=()=>{i++;go()};
+      };
+      app.querySelector("#opts").appendChild(btn);
+    });
+  };
+  go();
+}
+
+render();
+</script>
+</body>
+</html>
